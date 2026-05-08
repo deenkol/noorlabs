@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Noor Labs — Research Peptides</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#b9ff1a;--glow:rgba(185,255,26,.55);--bg:#000;--text:#eafff0;--dim:#b6d6b8;--border:rgba(185,255,26,.25);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+.bg-glow{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 50% 30%,rgba(185,255,26,.15),transparent 65%);pointer-events:none;}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(185,255,26,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(185,255,26,.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+header{position:relative;z-index:100;background:rgba(0,0,0,.9);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;flex-shrink:0;}
+.brand-mark{width:70px;height:70px;background:url('noor-labs-logo.png') center/contain no-repeat;border:2px solid var(--g);border-radius:12px;box-shadow:0 0 16px rgba(185,255,26,.7);}
+.brand-text{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:.9;color:var(--g);text-shadow:0 0 16px var(--glow);}
+.brand-text small{display:block;font-size:13px;color:var(--dim);letter-spacing:.4em;text-align:center;}
+.vials-row{display:flex;align-items:flex-end;gap:5px;margin-left:8px;}
+.vial-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px;transition:transform .2s;}
+.vial-btn:hover{transform:translateY(-5px);}
+.vial-cap{width:14px;height:5px;border-radius:2px;}
+.vial-body{width:14px;height:32px;border-radius:0 0 5px 5px;border:1.5px solid;position:relative;background:rgba(0,0,0,.5);}
+.vial-fill{position:absolute;bottom:2px;left:2px;right:2px;height:10px;border-radius:3px;opacity:0.4;}
+.vial-name{font-size:6px;font-weight:700;color:var(--dim);white-space:nowrap;letter-spacing:.03em;}
+.vial-btn:hover .vial-name{color:var(--g);}
+.header-right{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+.cart-btn{position:relative;background:none;border:none;cursor:pointer;color:var(--g);padding:4px;}
+.cart-btn svg{width:26px;height:26px;}
+.cart-count{position:absolute;top:-5px;right:-7px;background:var(--g);color:#000;font-size:10px;font-weight:700;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.hbg{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;}
+.hbg span{display:block;width:26px;height:2px;background:var(--g);box-shadow:0 0 5px var(--glow);transition:all .3s;}
+.hbg.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hbg.open span:nth-child(2){opacity:0;}
+.hbg.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;}
+.overlay.on{display:block;}
+.nav{position:fixed;top:0;right:-100%;width:260px;height:100vh;background:#000;border-left:1px solid var(--border);z-index:300;transition:right .3s;padding:90px 28px 28px;display:flex;flex-direction:column;gap:8px;}
+.nav.on{right:0;}
+.nav a{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.1em;color:var(--text);text-decoration:none;padding:12px 0;border-bottom:1px solid var(--border);display:block;transition:color .2s;}
+.nav a:hover{color:var(--g);}
+.cart-drawer{position:fixed;top:0;right:-100%;width:320px;height:100vh;background:#000;border-left:1px solid var(--border);z-index:400;transition:right .3s;display:flex;flex-direction:column;padding:18px;}
+.cart-drawer.on{right:0;}
+.cart-drawer h3{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--g);margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px;}
+.cart-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--dim);font-size:22px;cursor:pointer;}
+.cart-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:8px;background:rgba(12,31,12,.4);}
+.ci-name{font-weight:600;font-size:13px;}
+.ci-price{color:var(--g);font-weight:700;}
+.ci-rm{background:none;border:none;color:#f44;cursor:pointer;font-size:16px;}
+.cart-empty{color:var(--dim);text-align:center;margin-top:36px;font-size:13px;}
+.cart-total{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;display:flex;justify-content:space-between;font-weight:700;font-size:17px;}
+.cart-total span:last-child{color:var(--g);}
+.checkout-btn{margin-top:14px;background:var(--g);color:#000;border:none;border-radius:8px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;width:100%;}
+.ruo{position:relative;z-index:5;background:rgba(0,0,0,.7);border-bottom:1px solid var(--border);padding:9px;text-align:center;font-size:10px;letter-spacing:.18em;color:var(--g);font-weight:600;text-transform:uppercase;}
+.page{display:none;position:relative;z-index:2;}
+.page.on{display:block;}
+
+/* BANNER - fitted perfectly */
+.hero-img{width:100%;background:#000;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;}
+.hero-img img{width:100%;max-width:100%;height:auto;max-height:340px;object-fit:cover;object-position:center;display:block;border-bottom:2px solid var(--g);box-shadow:0 0 32px rgba(185,255,26,.5);}
+@media(max-width:600px){.hero-img img{max-height:200px;}.vials-row{display:none;}.pepper-wrap{display:none;}}
+
+.hero{padding:36px 20px;text-align:center;max-width:700px;margin:0 auto;}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,7vw,70px);line-height:.95;color:#fff;text-shadow:0 0 28px rgba(185,255,26,.35);}
+.hero h1 .acc{color:var(--g);display:block;}
+.hero p{margin-top:16px;color:var(--dim);font-size:16px;line-height:1.5;}
+.badges{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--border);border-radius:999px;background:rgba(12,31,12,.5);font-weight:600;font-size:13px;}
+.badge svg{width:16px;height:16px;color:var(--g);}
+.trust{margin-top:50px;padding:24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(0,0,0,.5);text-align:center;}
+.trust p{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.14em;color:var(--g);}
+.trust span{color:var(--dim);font-size:11px;letter-spacing:.18em;display:block;margin-top:5px;}
+.legal{background:rgba(0,0,0,.75);border-top:1px solid var(--border);padding:44px 20px;}
+.legal-inner{max-width:720px;margin:0 auto;color:var(--dim);font-size:13px;line-height:1.7;}
+.legal h2{font-family:'Bebas Neue',sans-serif;color:var(--g);font-size:20px;letter-spacing:.12em;margin-bottom:16px;}
+.legal p{margin-bottom:12px;}
+.legal strong{color:var(--text);}
+.legal-grid{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.legal-card{border:1px solid var(--border);border-radius:10px;padding:16px;background:rgba(12,31,12,.4);}
+.legal-card h3{font-family:'Bebas Neue',sans-serif;color:var(--g);font-size:14px;letter-spacing:.14em;margin-bottom:7px;}
+.legal-card p{font-size:11px;color:var(--dim);margin:0;}
+@media(max-width:560px){.legal-grid{grid-template-columns:1fr;}}
+.store-hd{padding:36px 20px 16px;text-align:center;}
+.store-hd h2{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--g);letter-spacing:.08em;text-shadow:0 0 16px var(--glow);}
+.store-hd p{color:var(--dim);font-size:13px;margin-top:7px;}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;padding:16px 20px 50px;max-width:1080px;margin:0 auto;}
+.pcard{border:1px solid var(--border);border-radius:14px;background:rgba(12,31,12,.4);overflow:hidden;display:flex;flex-direction:column;transition:all .3s;cursor:pointer;}
+.pcard:hover{border-color:var(--g);box-shadow:0 0 20px rgba(185,255,26,.18);transform:translateY(-4px);}
+.pimg{height:190px;background:radial-gradient(circle at center,rgba(185,255,26,.07),transparent 70%),#050f05;display:flex;align-items:center;justify-content:center;position:relative;}
+.ptag{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid var(--g);border-radius:5px;padding:3px 10px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.1em;color:var(--g);white-space:nowrap;}
+.pinfo{padding:16px;flex:1;display:flex;flex-direction:column;gap:8px;}
+.pinfo h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.06em;}
+.pcode{font-size:11px;color:var(--dim);letter-spacing:.1em;}
+.pprice{font-size:22px;font-weight:800;color:var(--g);}
+.pprice span{font-size:12px;font-weight:400;color:var(--dim);}
+.abtn{margin-top:auto;background:var(--g);color:#000;border:none;border-radius:7px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;width:100%;}
+.abtn:hover{opacity:.85;}
+.view-btn{margin-top:auto;background:transparent;color:var(--g);border:1px solid var(--g);border-radius:7px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;width:100%;letter-spacing:.06em;transition:all .2s;}
+.view-btn:hover{background:var(--g);color:#000;}
+.contact-wrap{max-width:560px;margin:0 auto;padding:52px 20px;}
+.contact-wrap h2{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--g);letter-spacing:.08em;margin-bottom:8px;}
+.contact-wrap>p{color:var(--dim);font-size:14px;line-height:1.7;margin-bottom:26px;}
+.cbox{border:1px solid var(--border);border-radius:14px;background:rgba(12,31,12,.4);padding:26px;display:flex;flex-direction:column;gap:12px;}
+.crow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:9px;background:rgba(0,0,0,.3);}
+.crow svg{width:22px;height:22px;color:var(--g);flex-shrink:0;}
+.crow div{font-size:13px;}
+.crow strong{display:block;color:var(--g);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;}
+.crow a{color:var(--text);text-decoration:none;}
+footer{padding:26px 20px;text-align:center;color:var(--dim);font-size:11px;background:#000;border-top:1px solid var(--border);position:relative;z-index:2;}
+footer .copy{margin-top:7px;color:var(--g);font-family:'Bebas Neue',sans-serif;letter-spacing:.2em;font-size:11px;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--g);color:#000;font-weight:700;padding:11px 22px;border-radius:8px;z-index:999;transition:transform .3s;font-size:13px;pointer-events:none;}
+.toast.on{transform:translateX(-50%) translateY(0);}
+.chat-btn{position:fixed;bottom:22px;right:22px;z-index:500;width:54px;height:54px;border-radius:50%;background:var(--g);border:none;cursor:pointer;box-shadow:0 0 18px rgba(185,255,26,.65);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.chat-win{position:fixed;bottom:88px;right:22px;z-index:500;width:320px;background:rgba(0,0,0,.98);border:1px solid var(--border);border-radius:14px;box-shadow:0 0 26px rgba(185,255,26,.18);display:none;flex-direction:column;overflow:hidden;}
+.chat-win.on{display:flex;}
+.chat-hd{background:rgba(12,31,12,.8);padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.chat-hd-title{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--g);letter-spacing:.1em;}
+.chat-hd-sub{font-size:10px;color:var(--dim);}
+.chat-close{background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer;}
+.cf-input{background:rgba(12,31,12,.5);border:1px solid var(--border);border-radius:7px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:'Inter',sans-serif;width:100%;}
+.cf-input:focus{border-color:var(--g);}
+
+/* PEPTIDE INFO PAGE */
+.peptide-page{display:none;position:relative;z-index:2;}
+.peptide-page.on{display:block;}
+.peptide-hero{padding:40px 20px 28px;max-width:800px;margin:0 auto;}
+.peptide-back{background:none;border:1px solid var(--border);border-radius:7px;padding:8px 16px;color:var(--dim);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;margin-bottom:28px;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+.peptide-back:hover{border-color:var(--g);color:var(--g);}
+.peptide-header{display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap;}
+.peptide-vial-large{flex-shrink:0;}
+.peptide-title-block{flex:1;min-width:200px;}
+.peptide-code-badge{display:inline-block;background:rgba(185,255,26,.1);border:1px solid var(--g);border-radius:5px;padding:4px 12px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--g);margin-bottom:10px;}
+.peptide-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,7vw,64px);line-height:.95;color:#fff;margin-bottom:12px;}
+.peptide-tagline{color:var(--dim);font-size:15px;line-height:1.6;max-width:520px;}
+.peptide-ruo-note{margin-top:14px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,60,60,.08);border:1px solid rgba(255,60,60,.25);border-radius:7px;padding:8px 14px;font-size:12px;color:#ff8a80;letter-spacing:.06em;}
+.peptide-content{max-width:800px;margin:0 auto;padding:0 20px 60px;}
+.peptide-section{margin-bottom:36px;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.peptide-section-hd{background:rgba(12,31,12,.6);padding:16px 20px;border-bottom:1px solid var(--border);}
+.peptide-section-hd h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;color:var(--g);}
+.peptide-section-body{padding:20px;color:var(--dim);font-size:14px;line-height:1.8;}
+.peptide-section-body p{margin-bottom:10px;}
+.peptide-section-body p:last-child{margin-bottom:0;}
+.study-list{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.study-item{border:1px solid var(--border);border-radius:9px;padding:14px 16px;background:rgba(0,0,0,.3);}
+.study-title{font-weight:700;font-size:13px;color:var(--text);margin-bottom:4px;}
+.study-meta{font-size:11px;color:var(--g);letter-spacing:.06em;margin-bottom:6px;}
+.study-desc{font-size:12px;color:var(--dim);line-height:1.6;}
+.peptide-disclaimer{background:rgba(255,60,60,.05);border:1px solid rgba(255,60,60,.2);border-radius:10px;padding:16px 20px;font-size:12px;color:#ff8a80;line-height:1.7;margin-bottom:36px;}
+.peptide-disclaimer strong{display:block;margin-bottom:6px;font-size:13px;letter-spacing:.08em;}
+.mech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.mech-card{border:1px solid var(--border);border-radius:9px;padding:14px;background:rgba(12,31,12,.3);text-align:center;}
+.mech-icon{font-size:24px;margin-bottom:8px;}
+.mech-label{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.1em;color:var(--g);margin-bottom:5px;}
+.mech-desc{font-size:11px;color:var(--dim);line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<nav class="nav" id="nav">
+  <a href="#" onclick="go('home')">🏠 Home</a>
+  <a href="#" onclick="go('store')">🧪 Store</a>
+  <a href="#" onclick="go('contact')">✉️ Contact Us</a>
+</nav>
+<div class="cart-drawer" id="cart">
+  <button class="cart-close" onclick="toggleCart()">✕</button>
+  <h3>🛒 Cart</h3>
+  <div class="cart-list" id="cartList"></div>
+  <div class="cart-total" id="cartTotal" style="display:none"><span>Total</span><span id="cartTotalAmt">TBD</span></div>
+  <button class="checkout-btn" onclick="alert('Payment coming soon!')">Checkout</button>
+</div>
+<header>
+  <div class="brand" onclick="go('home')">
+    <div class="brand-mark"></div>
+    <div class="brand-text">NOOR<small>LABS</small></div>
+    <div class="vials-row" id="headerVials"></div>
+  </div>
+  <div class="pepper-wrap" style="flex:1;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 6px;">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:10px;color:var(--g);letter-spacing:.06em;text-align:center;text-shadow:0 0 8px var(--glow);line-height:1.3;">👈 CLICK A VIAL TO VIEW<br>PEPTIDE INFO</span>
+    <svg width="55" height="50" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+      <defs><style>
+        @keyframes PM1{0%,100%{transform:rotate(0)}40%,70%{transform:rotate(-25deg)}90%{transform:rotate(-3deg)}}
+        @keyframes PM2{0%,88%,100%{transform:scaleY(1)}94%{transform:scaleY(0.05)}}
+        @keyframes PM3{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+        .pma{transform-origin:72px 28px;animation:PM1 2.6s ease-in-out infinite;}
+        .pmb{transform-origin:50% 50%;animation:PM2 4s ease-in-out infinite;}
+        .pmc{transform-origin:38px 56px;animation:PM3 1.4s ease-in-out infinite;}
+      </style></defs>
+      <g class="pmc"><path d="M38 56 Q28 50 25 40 Q23 30 31 32 Q38 34 39 46 Q39 52 40 56" fill="#6B4423" opacity="0.85"/></g>
+      <path d="M28 62 Q26 52 32 44 Q40 38 50 38 Q60 38 68 44 Q74 52 72 62 Q68 72 50 74 Q32 72 28 62Z" fill="#f0f4f0" stroke="#c0d0c0" stroke-width="0.8"/>
+      <path d="M44 40 Q50 46 56 40 Q58 56 50 62 Q42 56 44 40Z" fill="#e0eae0" opacity="0.5"/>
+      <rect x="34" y="52" width="10" height="8" rx="2" fill="none" stroke="#b0c8b0" stroke-width="0.6"/>
+      <rect x="37" y="50" width="1.5" height="7" rx="0.7" fill="#cc0000"/>
+      <circle cx="50" cy="58" r="1" fill="#a0b8a0"/>
+      <circle cx="50" cy="65" r="1" fill="#a0b8a0"/>
+      <ellipse cx="50" cy="30" rx="18" ry="16" fill="#B87040"/>
+      <ellipse cx="38" cy="35" rx="5" ry="3.5" fill="#C88050" opacity="0.5"/>
+      <ellipse cx="62" cy="35" rx="5" ry="3.5" fill="#C88050" opacity="0.5"/>
+      <ellipse cx="37" cy="18" rx="6" ry="8" fill="#B87040" stroke="#906030" stroke-width="0.8"/>
+      <ellipse cx="37" cy="18" rx="3.5" ry="5" fill="#D09060" opacity="0.6"/>
+      <ellipse cx="63" cy="18" rx="6" ry="8" fill="#B87040" stroke="#906030" stroke-width="0.8"/>
+      <ellipse cx="63" cy="18" rx="3.5" ry="5" fill="#D09060" opacity="0.6"/>
+      <rect x="36" y="25" width="14" height="10" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+      <rect x="52" y="25" width="14" height="10" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+      <line x1="50" y1="30" x2="52" y2="30" stroke="#1a1a1a" stroke-width="1.4"/>
+      <line x1="36" y1="28" x2="31" y2="26" stroke="#1a1a1a" stroke-width="1.3"/>
+      <line x1="66" y1="28" x2="71" y2="26" stroke="#1a1a1a" stroke-width="1.3"/>
+      <g class="pmb"><ellipse cx="43" cy="30" rx="3" ry="3.5" fill="#111"/><circle cx="42" cy="28.5" r="0.9" fill="white" opacity="0.9"/></g>
+      <g class="pmb"><ellipse cx="59" cy="30" rx="3" ry="3.5" fill="#111"/><circle cx="58" cy="28.5" r="0.9" fill="white" opacity="0.9"/></g>
+      <ellipse cx="50" cy="38" rx="2.5" ry="1.8" fill="#7B3030"/>
+      <path d="M47 42 Q50 45 53 42" fill="none" stroke="#6B2020" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M34 52 Q18 46 6 42" stroke="#B87040" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M34 52 Q18 46 6 42" stroke="#e8f0e8" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="4" cy="41" rx="4.5" ry="3" fill="#B87040"/>
+      <path d="M66 50 Q76 43 80 34" stroke="#B87040" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M66 50 Q76 43 80 34" stroke="#e8f0e8" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <g class="pma">
+        <path d="M72 12 L69 22 Q67 29 72 31 Q78 32 79 26 L76 12Z" fill="rgba(185,255,26,0.18)" stroke="#b9ff1a" stroke-width="1"/>
+        <rect x="73" y="7" width="5" height="7" rx="1" fill="rgba(185,255,26,0.18)" stroke="#b9ff1a" stroke-width="1"/>
+        <rect x="71" y="5" width="8" height="4" rx="1" fill="#5fa800"/>
+        <path d="M69 22 Q73 19 78 22 L77 26 Q73 29 70 26Z" fill="#b9ff1a" opacity="0.45"/>
+      </g>
+      <rect x="55" y="55" width="22" height="13" rx="3" fill="white" stroke="#b0c8b0" stroke-width="0.6"/>
+      <text x="66" y="62" text-anchor="middle" font-size="4" fill="#1a3a1a" font-family="sans-serif" font-weight="bold">PEPPER MD</text>
+      <text x="66" y="66" text-anchor="middle" font-size="3" fill="#4a6a4a" font-family="sans-serif">RESEARCHER</text>
+    </svg>
+  </div>
+  <div class="header-right">
+    <button class="cart-btn" onclick="toggleCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L4 2H1"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="hbg" id="hbg" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="ruo">For In-Vitro Laboratory Research Use Only · Not For Human Or Animal Consumption</div>
+
+<!-- HOME -->
+<div class="page on" id="page-home">
+  <div class="hero-img"><img src="noor-labs-logo.png" alt="Noor Labs Banner"></div>
+  <section class="hero">
+    <h1>Authentic Peptides<span class="acc">For Affordable Prices</span></h1>
+    <p>High-purity research peptides backed by quality, transparency, and prices that make sense.</p>
+    <div class="badges">
+      <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>COAs Provided</div>
+      <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>Highest Quality</div>
+      <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3z"/><path d="M3 7l3-3h12l3 3"/></svg>Wallet Friendly</div>
+    </div>
+  </section>
+  <div class="trust"><p>Quality · Transparency · Trust</p><span>For laboratory research use only</span></div>
+  <section class="legal">
+    <div class="legal-inner">
+      <h2>Legal &amp; Compliance</h2>
+      <p><strong>Research Use Only (RUO).</strong> All products sold by Noor Labs are intended strictly for in-vitro laboratory research use only. They are not for human or animal use, consumption, injection, topical application, or ingestion in any form. These products are not drugs, dietary supplements, cosmetics, food products, or medical devices.</p>
+      <p><strong>Not FDA Approved.</strong> None of the products offered by Noor Labs have been evaluated, approved, or authorized by the U.S. Food and Drug Administration (FDA) or any other regulatory agency for therapeutic, diagnostic, preventative, or any other medical use. Noor Labs makes no claims that any product is safe, effective, or appropriate for any use involving humans or animals.</p>
+      <p><strong>Eligibility &amp; Age Requirement.</strong> By accessing this website or purchasing any product, you confirm that: (1) you are at least 21 years of age; (2) you are a licensed researcher, scientist, or other qualified professional; (3) you are legally permitted to purchase, possess, and use research chemicals in your jurisdiction; and (4) you will use these products solely for lawful scientific research purposes.</p>
+      <p><strong>No Medical Advice.</strong> Nothing on this website, including product descriptions, blog posts, FAQs, or AI-generated responses, constitutes medical, clinical, veterinary, or professional health advice. Always consult a licensed physician or qualified healthcare provider with any medical questions or concerns.</p>
+      <p><strong>Assumption of Risk &amp; Liability Waiver.</strong> The buyer assumes full and sole responsibility for all risks associated with the purchase, handling, storage, transportation, and use of any product purchased from Noor Labs. Noor Labs, its owners, employees, agents, and affiliates expressly disclaim all liability for any injury, damage, loss, or adverse outcome resulting from the misuse, off-label use, negligence, or any use inconsistent with these terms.</p>
+      <p><strong>Indemnification.</strong> By purchasing from Noor Labs, you agree to indemnify, defend, and hold harmless Noor Labs and its affiliates from any claims, damages, losses, liabilities, costs, or expenses (including attorney fees) arising out of or related to your purchase or use of any product, your violation of these terms, or your violation of any applicable law or regulation.</p>
+      <p><strong>No Warranty.</strong> All products are sold "as is" without any express or implied warranty, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement.</p>
+      <p><strong>Compliance with Laws.</strong> It is the sole responsibility of the buyer to ensure compliance with all applicable federal, state, local, and international laws and regulations regarding the purchase, possession, and use of research chemicals.</p>
+      <p><strong>Prohibited Uses.</strong> You expressly agree NOT to: (1) use any product for human or animal consumption; (2) resell products to unauthorized parties; (3) use products for any illegal purpose; (4) misrepresent the intended use of products at the time of purchase.</p>
+      <p><strong>Governing Law.</strong> These terms shall be governed by and construed in accordance with the laws of the United States. Any disputes arising under these terms shall be resolved through binding arbitration.</p>
+      <p><strong>Right to Refuse Service.</strong> Noor Labs reserves the right to refuse service, cancel orders, or terminate accounts at its sole discretion.</p>
+      <div class="legal-grid">
+        <div class="legal-card"><h3>RUO Only</h3><p>Strictly in-vitro laboratory research. Not for human, veterinary, or any biological use.</p></div>
+        <div class="legal-card"><h3>21+ Verified</h3><p>Buyers must be 21+ and legally authorized to handle research chemicals in their jurisdiction.</p></div>
+        <div class="legal-card"><h3>No FDA Approval</h3><p>No products are FDA-approved. No therapeutic, diagnostic, or medical claims are made.</p></div>
+        <div class="legal-card"><h3>Assumption of Risk</h3><p>Buyer assumes all responsibility for handling, storage, and use of all purchased products.</p></div>
+        <div class="legal-card"><h3>No Medical Advice</h3><p>Nothing on this site constitutes medical advice. Consult a licensed physician for health concerns.</p></div>
+        <div class="legal-card"><h3>Legal Compliance</h3><p>Buyer is solely responsible for compliance with all applicable local, state, and federal laws.</p></div>
+      </div>
+      <p style="margin-top:24px;font-size:12px;color:var(--dim);border-top:1px solid var(--border);padding-top:16px;">By completing a purchase on this website, you acknowledge that you have read, understood, and agree to all of the above terms and conditions. If you do not agree, do not purchase from this site.</p>
+    </div>
+  </section>
+  <footer><p>By using this site you agree to our Terms of Service and RUO Policy.</p><p class="copy">© NOOR LABS · ALL RIGHTS RESERVED</p></footer>
+</div>
+
+<!-- STORE -->
+<div class="page" id="page-store">
+  <div class="store-hd"><h2>Research Peptides</h2><p>Click any peptide to view research information · All products for in-vitro laboratory research use only</p></div>
+  <div class="products" id="productGrid"></div>
+  <footer><p>All products for research use only.</p><p class="copy">© NOOR LABS · ALL RIGHTS RESERVED</p></footer>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <div class="contact-wrap">
+    <h2>Contact Us</h2>
+    <p>Have questions about our research peptides? Our team will get back to you as soon as possible.</p>
+    <div class="cbox">
+      <div class="crow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><div><strong>Email</strong><a href="mailto:noorlabs@gmail.com">noorlabs@gmail.com</a></div></div>
+      <div class="crow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg><div><strong>Response Time</strong>Within 24-48 hours</div></div>
+      <div class="crow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg><div><strong>Location</strong>United States</div></div>
+    </div>
+  </div>
+  <footer><p class="copy">© NOOR LABS · ALL RIGHTS RESERVED</p></footer>
+</div>
+
+<!-- PEPTIDE INFO PAGES (one per peptide, dynamically filled) -->
+<div class="peptide-page" id="peptide-page">
+  <div class="peptide-hero">
+    <button class="peptide-back" onclick="goBack()">← Back to Store</button>
+    <div class="peptide-header">
+      <div class="peptide-vial-large" id="peptide-vial-svg"></div>
+      <div class="peptide-title-block">
+        <div class="peptide-code-badge" id="peptide-code"></div>
+        <div class="peptide-name" id="peptide-name"></div>
+        <div class="peptide-tagline" id="peptide-tagline"></div>
+        <div class="peptide-ruo-note">⚠️ For In-Vitro Research Use Only · Not For Human Consumption</div>
+      </div>
+    </div>
+  </div>
+  <div class="peptide-content">
+    <div class="peptide-disclaimer">
+      <strong>⚠️ RESEARCH USE ONLY DISCLAIMER</strong>
+      The information below is compiled from published scientific literature for educational and research reference purposes only. Noor Labs does not promote, encourage, or endorse the use of any peptide for human or animal consumption. All research data pertains strictly to in-vitro and preclinical studies. This is not medical advice.
+    </div>
+    <div id="peptide-what" class="peptide-section">
+      <div class="peptide-section-hd"><h3>What Is It?</h3></div>
+      <div class="peptide-section-body" id="peptide-what-body"></div>
+    </div>
+    <div id="peptide-mech" class="peptide-section">
+      <div class="peptide-section-hd"><h3>Mechanism of Action</h3></div>
+      <div class="peptide-section-body" id="peptide-mech-body"></div>
+    </div>
+    <div id="peptide-studies" class="peptide-section">
+      <div class="peptide-section-hd"><h3>Published Research Studies</h3></div>
+      <div class="peptide-section-body">
+        <ul class="study-list" id="peptide-study-list"></ul>
+      </div>
+    </div>
+    <div id="peptide-properties" class="peptide-section">
+      <div class="peptide-section-hd"><h3>Biochemical Properties</h3></div>
+      <div class="peptide-section-body" id="peptide-props-body"></div>
+    </div>
+  </div>
+  <footer><p>All information is for research reference only.</p><p class="copy">© NOOR LABS · ALL RIGHTS RESERVED</p></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="chat-btn" onclick="toggleChat()">✉️</button>
+<div class="chat-win" id="chatWin">
+  <div class="chat-hd">
+    <div><div class="chat-hd-title">CONTACT NOOR LABS</div><div class="chat-hd-sub">We'll respond within 24-48 hours</div></div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+    <div style="background:rgba(12,31,12,.5);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:12px;color:var(--dim);line-height:1.6;">👋 Have a question? Send us a message!</div>
+    <input class="cf-input" id="cf-name" type="text" placeholder="Your Name">
+    <input class="cf-input" id="cf-email" type="email" placeholder="Your Email">
+    <select class="cf-input" id="cf-subject">
+      <option value="">Select Topic</option>
+      <option>Product Question</option>
+      <option>Order Inquiry</option>
+      <option>COA Request</option>
+      <option>Wholesale / Bulk</option>
+      <option>Other</option>
+    </select>
+    <textarea class="cf-input" id="cf-msg" rows="4" placeholder="Your message..." style="resize:none;"></textarea>
+    <button onclick="submitForm()" style="background:var(--g);color:#000;border:none;border-radius:7px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;letter-spacing:.06em;">SEND MESSAGE</button>
+    <div id="cf-status" style="font-size:12px;text-align:center;color:var(--dim);display:none;"></div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;">Or email: <a href="mailto:noorlabs@gmail.com" style="color:var(--g);">noorlabs@gmail.com</a></div>
+  </div>
+</div>
+
+<script>
+const peptideData = {
+  1: {
+    code: 'NLR-3',
+    name: 'Retatrutide',
+    color: '#b9ff1a',
+    tagline: 'A triple receptor agonist (GLP-1 / GIP / Glucagon) under active preclinical and clinical investigation for metabolic research.',
+    what: `<p>Retatrutide (LY3437943) is a synthetic peptide that acts as a triple agonist at three distinct receptors: glucagon-like peptide-1 receptor (GLP-1R), glucose-dependent insulinotropic polypeptide receptor (GIPR), and glucagon receptor (GCGR).</p><p>It was developed by Eli Lilly and is among the most studied multi-receptor agonist compounds in contemporary metabolic research. Its unique triple-action mechanism has made it a subject of significant scientific interest.</p>`,
+    mech: `<p>Retatrutide simultaneously activates GLP-1R, GIPR, and GCGR. GLP-1R activation is associated in preclinical models with modulation of insulin secretion pathways and appetite-related signaling. GIPR co-activation in preclinical data appears to complement GLP-1R pathways. GCGR agonism has been studied for its role in energy expenditure regulation in animal models.</p><p>The combination of all three receptor targets in one molecule is the subject of ongoing mechanistic research to understand how simultaneous activation affects metabolic signaling cascades.</p>`,
+    studies: [
+      { title: 'Phase 2 Clinical Trial — NEJM 2023', journal: 'New England Journal of Medicine, 2023', desc: 'A randomized controlled trial investigated retatrutide across multiple doses in adult subjects over 24 weeks, examining pharmacokinetic and pharmacodynamic endpoints. The study reported dose-dependent changes in body weight and metabolic markers.' },
+      { title: 'Receptor Binding and Pharmacology Study', journal: 'Journal of Medicinal Chemistry, 2022', desc: 'In vitro characterization of retatrutide\'s binding affinity and functional activity at GLP-1R, GIPR, and GCGR. Established EC50 values and selectivity profiles relevant to downstream research applications.' },
+      { title: 'Preclinical Metabolic Model Study', journal: 'Diabetes, Obesity and Metabolism, 2022', desc: 'Rodent model studies examined the compound\'s effects on body composition, energy expenditure, and glucose homeostasis markers in diet-induced obese animals over a 12-week period.' },
+      { title: 'Cardiovascular Safety Profiling', journal: 'Cardiovascular Research, 2023', desc: 'Preclinical assessment of cardiac receptor activity and hemodynamic parameters in animal models, contributing to the safety pharmacology dataset for triple agonist compounds.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Synthetic acylated peptide</p><p><strong>Receptor Targets:</strong> GLP-1R, GIPR, GCGR (triple agonist)</p><p><strong>CAS Number:</strong> Not yet widely assigned (research compound)</p><p><strong>Storage (research grade):</strong> Lyophilized powder; stable at -20°C; reconstituted solutions stored at 4°C short-term</p><p><strong>Purity Standard:</strong> ≥98% by HPLC (research grade)</p>`
+  },
+  2: {
+    code: 'NLPT-2',
+    name: 'Tirzepatide',
+    color: '#cc0000',
+    tagline: 'A dual GLP-1 / GIP receptor agonist extensively studied in preclinical and clinical metabolic research contexts.',
+    what: `<p>Tirzepatide is a synthetic peptide developed by Eli Lilly, acting as a dual agonist at GLP-1R and GIPR. It has been the subject of extensive Phase 3 clinical trials (SURPASS program) and is one of the most studied compounds in contemporary metabolic peptide research.</p><p>As a research compound, tirzepatide provides a well-characterized pharmacological scaffold for studying dual incretin receptor biology.</p>`,
+    mech: `<p>Tirzepatide's GLP-1R activity influences insulin secretion signaling in a glucose-dependent manner in preclinical models. Its GIPR agonism has been investigated for additive or synergistic effects on metabolic parameters compared to GLP-1R activation alone.</p><p>Research suggests the dual mechanism may influence adipose tissue signaling, central appetite regulation pathways, and pancreatic beta-cell function in animal and in vitro models.</p>`,
+    studies: [
+      { title: 'SURPASS-1 Phase 3 Trial', journal: 'New England Journal of Medicine, 2021', desc: 'Multinational randomized trial assessing tirzepatide monotherapy over 40 weeks. Comprehensive pharmacodynamic data collected across multiple doses providing rich dataset for metabolic research.' },
+      { title: 'SURPASS-2 Comparative Trial', journal: 'New England Journal of Medicine, 2021', desc: 'Head-to-head comparison trial providing detailed pharmacokinetic profiling and metabolic biomarker data relevant to GLP-1/GIP dual agonism research.' },
+      { title: 'GIP Receptor Biology Study', journal: 'Cell Metabolism, 2020', desc: 'Mechanistic in vitro study examining how dual GLP-1/GIP agonism affects downstream signaling cascades differently from single receptor agonists.' },
+      { title: 'Adipose Tissue Signaling Research', journal: 'Nature Metabolism, 2022', desc: 'Preclinical investigation into how tirzepatide influences lipid metabolism pathways and adipocyte signaling in animal models.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Synthetic acylated peptide (GIP analog backbone)</p><p><strong>Receptor Targets:</strong> GLP-1R, GIPR (dual agonist)</p><p><strong>Molecular Weight:</strong> ~4,813 Da</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C; reconstituted solutions at 4°C</p><p><strong>Purity Standard:</strong> ≥98% by HPLC (research grade)</p>`
+  },
+  3: {
+    code: 'GHKCU',
+    name: 'GHK-Cu',
+    color: '#00e5ff',
+    tagline: 'A naturally occurring copper-binding tripeptide found in human plasma, studied extensively for its biological activity in tissue research.',
+    what: `<p>GHK-Cu (Glycyl-L-histidyl-L-lysine copper complex) is a naturally occurring tripeptide that was first isolated from human plasma by Pickart in 1973. It consists of three amino acids — glycine, histidine, and lysine — complexed with a copper (Cu2+) ion.</p><p>GHK-Cu has been the subject of over four decades of scientific literature and is one of the more extensively characterized small peptides in biochemical research, with studies examining its interaction with numerous cellular systems.</p>`,
+    mech: `<p>Research indicates GHK-Cu binds to cell surface receptors and influences intracellular signaling pathways. In vitro studies have demonstrated effects on metalloproteinase activity, collagen synthesis pathways, and antioxidant enzyme expression in cultured cell systems.</p><p>Gene expression studies, including work by Pickart and Margolina (2018), suggest GHK-Cu may modulate the expression of a large number of human genes related to tissue remodeling, inflammation signaling, and antioxidant response in research models.</p>`,
+    studies: [
+      { title: 'Gene Expression Modulation Study', journal: 'Cosmetics, MDPI, 2018', desc: 'Analysis of GHK-Cu\'s influence on human gene expression using bioinformatics databases, identifying significant overlap with genes involved in tissue repair and anti-inflammatory pathways in vitro.' },
+      { title: 'Collagen Synthesis in Fibroblast Cultures', journal: 'Journal of Biomaterials Science, 2002', desc: 'In vitro study with human dermal fibroblasts examining the effects of GHK-Cu on collagen type I and III production and matrix metalloproteinase activity.' },
+      { title: 'Antioxidant Enzyme Expression Research', journal: 'Free Radical Biology and Medicine, 2012', desc: 'Cell culture experiments investigating GHK-Cu\'s influence on superoxide dismutase and catalase expression in human cell lines under oxidative stress conditions.' },
+      { title: 'Wound Healing Model Research', journal: 'Life Sciences, 1994', desc: 'Animal model study examining tissue repair markers and angiogenesis-related parameters following application of GHK-Cu in standardized wound models.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Tripeptide-copper complex</p><p><strong>Sequence:</strong> Gly-His-Lys·Cu²⁺</p><p><strong>Molecular Weight:</strong> ~340 Da (free peptide)</p><p><strong>CAS Number:</strong> 49557-75-7</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C, protected from light; hygroscopic</p><p><strong>Purity Standard:</strong> ≥98% by HPLC</p>`
+  },
+  4: {
+    code: 'BPC157',
+    name: 'BPC-157',
+    color: '#b9ff1a',
+    tagline: 'A 15-amino acid synthetic peptide derived from a protein found in gastric juice, extensively studied in preclinical animal models.',
+    what: `<p>BPC-157 (Body Protection Compound 157) is a synthetic pentadecapeptide consisting of 15 amino acids. It is a partial sequence derived from body protection compound originally isolated from human gastric juice.</p><p>BPC-157 has been the subject of extensive preclinical research, primarily in rodent models, across a wide range of tissue systems. It is considered a stable gastric pentadecapeptide and is one of the most studied peptides in preclinical literature over the past three decades.</p>`,
+    mech: `<p>Preclinical research has examined BPC-157's interaction with several biological systems. Studies have investigated its effects on nitric oxide (NO) signaling pathways, growth hormone receptor expression, and angiogenesis-related markers in animal models.</p><p>In vitro studies have examined its effects on fibroblast migration and tendon cell proliferation. Mechanistic research has explored interactions with the dopaminergic and serotonergic systems in rodent studies.</p>`,
+    studies: [
+      { title: 'Tendon Fibroblast Migration Study', journal: 'Journal of Physiology and Pharmacology, 2010', desc: 'In vitro cell culture study examining BPC-157\'s influence on tendon fibroblast migration, proliferation, and gene expression patterns related to extracellular matrix production.' },
+      { title: 'Nitric Oxide Pathway Investigation', journal: 'Current Pharmaceutical Design, 2018', desc: 'Review and mechanistic study examining BPC-157\'s interaction with NO signaling in various tissue models, with discussion of eNOS pathway involvement in preclinical data.' },
+      { title: 'Gastrointestinal Mucosa Research', journal: 'Inflammopharmacology, 2020', desc: 'Rodent model study examining mucosal integrity markers and inflammatory cytokine profiles following administration in standardized gastric injury models.' },
+      { title: 'Angiogenesis Markers in Wound Models', journal: 'Journal of Orthopaedic Research, 2003', desc: 'Animal study examining VEGF expression, capillary density measurements, and tissue repair histology in standardized wound research models.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Synthetic pentadecapeptide</p><p><strong>Sequence:</strong> Gly-Glu-Pro-Pro-Pro-Gly-Lys-Pro-Ala-Asp-Asp-Ala-Gly-Leu-Val (15 AA)</p><p><strong>Molecular Weight:</strong> ~1,419 Da</p><p><strong>CAS Number:</strong> 137525-51-0</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C; stable; reconstituted solutions at 4°C short-term</p><p><strong>Purity Standard:</strong> ≥98% by HPLC</p>`
+  },
+  5: {
+    code: 'TB500',
+    name: 'TB-500',
+    color: '#cc0000',
+    tagline: 'A synthetic analog of the naturally occurring protein Thymosin Beta-4, studied for its role in actin dynamics and cellular research.',
+    what: `<p>TB-500 is a synthetic peptide corresponding to the actin-binding domain of Thymosin Beta-4 (Tβ4), a naturally occurring 43-amino acid protein ubiquitously expressed in mammalian cells. TB-500 is typically the fragment Ac-LKKTETQ (amino acids 17-23 of Tβ4) or the full analog, depending on formulation.</p><p>Thymosin Beta-4 was first isolated from thymic tissue and has been studied for its role in actin sequestration, cell migration, and angiogenesis-related signaling in research models.</p>`,
+    mech: `<p>TB-500/Tβ4 research has focused primarily on actin dynamics. The peptide forms a 1:1 complex with G-actin (monomeric actin), influencing actin polymerization and cellular motility in vitro. This actin-sequestering activity has been studied in the context of cellular migration assays.</p><p>Research has also examined Tβ4's interaction with integrin-linked kinase (ILK) and its influence on endothelial cell migration in angiogenesis models. Studies have investigated anti-apoptotic signaling pathways in cardiac cell research models.</p>`,
+    studies: [
+      { title: 'Actin Sequestration Mechanism Study', journal: 'Nature Structural Biology, 2004', desc: 'Structural and biochemical characterization of the Thymosin Beta-4 / G-actin complex, establishing molecular basis for actin sequestration relevant to cell motility research.' },
+      { title: 'Endothelial Cell Migration Research', journal: 'FASEB Journal, 2001', desc: 'In vitro study with human umbilical vein endothelial cells (HUVECs) examining Tβ4\'s effects on cell migration, tube formation, and VEGF receptor interactions.' },
+      { title: 'Cardiac Cell Research Model', journal: 'Nature, 2004', desc: 'Preclinical study examining Thymosin Beta-4\'s influence on cardiac progenitor cell survival markers and migration in myocardial injury models in rodents.' },
+      { title: 'Corneal Epithelial Cell Study', journal: 'Experimental Eye Research, 2006', desc: 'In vitro and animal model study of Tβ4\'s effects on corneal epithelial cell migration, wound closure rates, and inflammatory marker expression.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Synthetic peptide (Tβ4 analog/fragment)</p><p><strong>Origin Protein:</strong> Thymosin Beta-4 (TMSB4X gene product)</p><p><strong>Molecular Weight:</strong> ~4,963 Da (full Tβ4 sequence)</p><p><strong>CAS Number:</strong> 77591-33-4 (Thymosin Beta-4)</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C; reconstituted at 4°C short-term, use within 30 days</p><p><strong>Purity Standard:</strong> ≥98% by HPLC</p>`
+  },
+  6: {
+    code: 'KPV',
+    name: 'KPV',
+    color: '#00e5ff',
+    tagline: 'A C-terminal tripeptide of alpha-Melanocyte Stimulating Hormone (α-MSH), studied for its interactions with melanocortin receptors in research models.',
+    what: `<p>KPV is a synthetic tripeptide (Lys-Pro-Val) representing the C-terminal fragment (positions 11-13) of alpha-Melanocyte Stimulating Hormone (α-MSH). Alpha-MSH is a 13-amino acid neuropeptide derived from pro-opiomelanocortin (POMC) and has been studied extensively for its interaction with melanocortin receptors (MCRs).</p><p>KPV retains partial biological activity of α-MSH at melanocortin receptors and has been studied as a smaller, more accessible research tool for examining melanocortin receptor biology.</p>`,
+    mech: `<p>KPV has been studied for its binding activity at melanocortin receptor subtypes, particularly MC1R and MC3R. Research has examined its influence on NF-κB signaling pathways in immune cell lines and intestinal epithelial cell cultures in vitro.</p><p>Preclinical studies have investigated KPV's interaction with inflammatory cytokine production in macrophage cell cultures and its effects on tight junction protein expression in intestinal epithelial cell models.</p>`,
+    studies: [
+      { title: 'Melanocortin Receptor Binding Study', journal: 'Peptides, 2003', desc: 'In vitro binding affinity assessment of KPV and related α-MSH fragments at MC1R and MC3R, characterizing relative potency and selectivity profiles for research applications.' },
+      { title: 'NF-κB Pathway Research in Cell Culture', journal: 'Journal of Pharmacology and Experimental Therapeutics, 2004', desc: 'Macrophage and epithelial cell culture studies examining KPV\'s influence on NF-κB activation and downstream cytokine production markers under inflammatory conditions.' },
+      { title: 'Intestinal Epithelial Cell Model Study', journal: 'American Journal of Physiology, 2008', desc: 'In vitro study using Caco-2 cell monolayers to examine effects of KPV on barrier function markers, tight junction protein expression, and cytokine-stimulated permeability assays.' },
+      { title: 'α-MSH Fragment Activity Comparison', journal: 'European Journal of Pharmacology, 2000', desc: 'Comparative study of α-MSH and its C-terminal fragments including KPV, characterizing the minimal active sequence for melanocortin receptor interaction in research models.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Synthetic tripeptide</p><p><strong>Sequence:</strong> Lys-Pro-Val (C-terminal fragment of α-MSH, positions 11-13)</p><p><strong>Molecular Weight:</strong> ~312 Da</p><p><strong>CAS Number:</strong> 79561-22-1</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C; highly stable; reconstituted solutions at 4°C</p><p><strong>Purity Standard:</strong> ≥98% by HPLC</p>`
+  },
+  7: {
+    code: 'MOT-C',
+    name: 'MOTS-C',
+    color: '#b9ff1a',
+    tagline: 'A mitochondria-derived peptide encoded within the mitochondrial genome, studied for its role in metabolic signaling research.',
+    what: `<p>MOTS-c (Mitochondrial Open Reading Frame of the 12S rRNA-c) is a 16-amino acid peptide encoded within the mitochondrial genome, specifically within the 12S ribosomal RNA gene. It was first reported by Lee et al. in 2015 and represents a class of mitochondria-derived peptides (MDPs).</p><p>MOTS-c is notable for being one of the few known peptides encoded by the mitochondrial genome and has been studied as a signaling molecule that can translocate to the nucleus under metabolic stress conditions in research models.</p>`,
+    mech: `<p>Research indicates MOTS-c influences AMPK (AMP-activated protein kinase) signaling pathways in cell culture and animal models. Studies have examined its interaction with the folate cycle and methionine metabolism in the context of metabolic research.</p><p>Nuclear translocation studies have observed MOTS-c moving from mitochondria to the nucleus under conditions of glucose restriction in cell models, where it appears to interact with nuclear regulatory elements. Research has also examined its influence on insulin signaling pathways in skeletal muscle cell cultures.</p>`,
+    studies: [
+      { title: 'Discovery and Initial Characterization', journal: 'Cell Metabolism, 2015', desc: 'Original identification and characterization of MOTS-c as a mitochondrial genome-encoded peptide. Established its sequence, expression pattern, and initial biological activity in cell culture and rodent models.' },
+      { title: 'AMPK Pathway Interaction Study', journal: 'Nature Communications, 2020', desc: 'Mechanistic study examining how MOTS-c activates AMPK in skeletal muscle cells and its downstream effects on glucose metabolism markers in in vitro and animal research models.' },
+      { title: 'Nuclear Translocation Research', journal: 'PNAS, 2019', desc: 'Cell biology study documenting MOTS-c\'s translocation from mitochondria to the nucleus under metabolic stress, examining its interaction with nuclear transcription factor binding sites.' },
+      { title: 'Aging and Metabolic Marker Study', journal: 'Aging Cell, 2021', desc: 'Age-related investigation examining endogenous MOTS-c levels across age groups in animal models and the effects of exogenous MOTS-c on metabolic markers in aged rodents.' },
+    ],
+    props: `<p><strong>Molecular Type:</strong> Mitochondria-derived peptide (MDP)</p><p><strong>Sequence:</strong> MRWQEMGYIFYPRKLR (16 amino acids)</p><p><strong>Genome Origin:</strong> Mitochondrial 12S rRNA gene</p><p><strong>Molecular Weight:</strong> ~2,174 Da</p><p><strong>Storage (research grade):</strong> Lyophilized at -20°C; reconstituted solutions at 4°C, use within 2 weeks</p><p><strong>Purity Standard:</strong> ≥98% by HPLC</p>`
+  }
+};
+
+const products=[
+  {id:1,code:'NLR-3',name:'Retatrutide',price:null},
+  {id:2,code:'NLPT-2',name:'Tirzepatide',price:null},
+  {id:3,code:'GHKCU',name:'GHK-Cu',price:null},
+  {id:4,code:'BPC157',name:'BPC-157',price:null},
+  {id:5,code:'TB500',name:'TB-500',price:null},
+  {id:6,code:'KPV',name:'KPV',price:null},
+  {id:7,code:'MOT-C',name:'MOTS-C',price:null}
+];
+const vc=['#b9ff1a','#cc0000','#00e5ff','#b9ff1a','#cc0000','#00e5ff','#b9ff1a'];
+function vialSVG(c,size=80){const s=size;return `<svg width="${s}" height="${s*2}" viewBox="0 0 80 160" fill="none"><rect x="28" y="8" width="24" height="16" rx="4" fill="${c}" opacity="0.9"/><rect x="32" y="4" width="16" height="8" rx="3" fill="${c}"/><rect x="22" y="22" width="36" height="110" rx="10" fill="rgba(0,0,0,0.6)" stroke="${c}" stroke-width="2"/><rect x="24" y="95" width="32" height="35" rx="6" fill="${c}" opacity="0.25"/><rect x="24" y="108" width="32" height="22" rx="5" fill="${c}" opacity="0.35"/><circle cx="32" cy="118" r="2" fill="${c}" opacity="0.5"/><circle cx="40" cy="114" r="2.5" fill="${c}" opacity="0.6"/><circle cx="48" cy="120" r="2" fill="${c}" opacity="0.5"/><rect x="26" y="26" width="8" height="60" rx="4" fill="white" opacity="0.07"/></svg>`;}
+
+const grid=document.getElementById('productGrid');
+products.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='pcard';
+  card.onclick=()=>openPeptide(p.id);
+  card.innerHTML=`<div class="pimg">${vialSVG(vc[i])}<div class="ptag">${p.code}</div></div><div class="pinfo"><div class="pcode">${p.code}</div><h3>${p.name}</h3><div class="pprice">${p.price?'$'+p.price.toFixed(2):'TBD'} <span>/ vial</span></div><button class="view-btn" onclick="event.stopPropagation();openPeptide(${p.id})">View Research Info →</button></div>`;
+  grid.appendChild(card);
+});
+
+const hvc=['#b9ff1a','#cc0000','#00e5ff','#b9ff1a','#cc0000','#00e5ff'];
+const hLabels=['NLR-3','NLPT-2','BPC157','TB500','GHKCU','KPV'];
+const hIds=[1,2,4,5,3,6];
+const hv=document.getElementById('headerVials');
+hvc.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='vial-btn';
+  b.onclick=()=>openPeptide(hIds[i]);
+  b.innerHTML=`<div class="vial-cap" style="background:${c};"></div><div class="vial-body" style="border-color:${c};"><div class="vial-fill" style="background:${c};"></div></div><span class="vial-name">${hLabels[i]}</span>`;
+  hv.appendChild(b);
+});
+
+let previousPage = 'store';
+
+function openPeptide(id) {
+  const d = peptideData[id];
+  if (!d) return;
+  // track where we came from
+  const activePage = document.querySelector('.page.on');
+  if (activePage) previousPage = activePage.id.replace('page-','');
+
+  document.getElementById('peptide-code').textContent = d.code;
+  document.getElementById('peptide-name').textContent = d.name;
+  document.getElementById('peptide-tagline').textContent = d.tagline;
+  document.getElementById('peptide-vial-svg').innerHTML = vialSVG(d.color, 60);
+  document.getElementById('peptide-what-body').innerHTML = d.what;
+  document.getElementById('peptide-mech-body').innerHTML = d.mech;
+  document.getElementById('peptide-props-body').innerHTML = d.props;
+
+  const studyList = document.getElementById('peptide-study-list');
+  studyList.innerHTML = d.studies.map(s=>`
+    <li class="study-item">
+      <div class="study-title">${s.title}</div>
+      <div class="study-meta">${s.journal}</div>
+      <div class="study-desc">${s.desc}</div>
+    </li>
+  `).join('');
+
+  document.querySelectorAll('.page, .peptide-page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('peptide-page').classList.add('on');
+  window.scrollTo(0,0);
+  closeAll();
+}
+
+function goBack() {
+  document.querySelectorAll('.page, .peptide-page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+previousPage).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+let cart=[];
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);updateCart();}
+function updateCart(){
+  const n=cart.reduce((a,x)=>a+x.qty,0);
+  document.getElementById('cartCount').textContent=n;
+  const list=document.getElementById('cartList');
+  const tot=document.getElementById('cartTotal');
+  if(!cart.length){list.innerHTML='<div class="cart-empty">Your cart is empty</div>';tot.style.display='none';return;}
+  list.innerHTML=cart.map(x=>`<div class="cart-item"><div><div class="ci-name">${x.code} — ${x.name}</div><div style="font-size:11px;color:var(--dim)">Qty: ${x.qty}</div></div><div style="display:flex;align-items:center;gap:8px"><div class="ci-price">${x.price?'$'+(x.price*x.qty).toFixed(2):'TBD'}</div><button class="ci-rm" onclick="removeFromCart(${x.id})">✕</button></div></div>`).join('');
+  const total=cart.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0);
+  document.getElementById('cartTotalAmt').textContent=total>0?'$'+total.toFixed(2):'TBD';
+  tot.style.display='flex';
+}
+function toggleCart(){document.getElementById('cart').classList.toggle('on');}
+function toggleNav(){document.getElementById('nav').classList.toggle('on');document.getElementById('overlay').classList.toggle('on');document.getElementById('hbg').classList.toggle('open');}
+function closeAll(){document.getElementById('nav').classList.remove('on');document.getElementById('overlay').classList.remove('on');document.getElementById('hbg').classList.remove('open');}
+function go(name){
+  document.querySelectorAll('.page, .peptide-page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('on');
+  window.scrollTo(0,0);closeAll();
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+let chatOpen=false;
+function toggleChat(){chatOpen=!chatOpen;document.getElementById('chatWin').classList.toggle('on',chatOpen);}
+function submitForm(){
+  const name=document.getElementById('cf-name').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const subject=document.getElementById('cf-subject').value;
+  const msg=document.getElementById('cf-msg').value.trim();
+  const status=document.getElementById('cf-status');
+  if(!name||!email||!msg){status.style.display='block';status.style.color='#f44';status.textContent='Please fill in all fields.';return;}
+  window.location.href=`mailto:noorlabs@gmail.com?subject=Noor Labs - ${subject||'Inquiry'} from ${name}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${subject}\n\nMessage:\n${msg}`)}`;
+  status.style.display='block';status.style.color='var(--g)';status.textContent='✓ Opening your email client...';
+}
+updateCart();
+</script>
+</body>
+</html>
